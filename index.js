@@ -316,15 +316,102 @@ const DisplayController = (() => {
         restartButton.style.display = 'none';
     };
 
+    const handleCellClick = (e) => {
+        // Only process clicks on cell elements
+        if (!e.target.classList.contains('cell')) return;
+        
+        const cellIndex = parseInt(e.target.dataset.index);
+        
+        // Attempt to make the move
+        const result = GameController.playRound(cellIndex);
+        
+        // Handle different result types
+        if (result.error) {
+            console.log("Invalid move:", result.error);
+            return; // Don't update display for invalid moves
+        }
+        
+        // Update the visual board
+        renderBoard();
+        
+        // Check if game ended
+        if (result.gameOver) {
+            showGameResult(result);
+        } else {
+            // Game continues - update current player display
+            updateDisplay();
+        }
+    };
+
+    // Handle start game button click
+    const handleStartGame = () => {
+        const player1Name = player1Input.value.trim() || 'Player 1';
+        const player2Name = player2Input.value.trim() || 'Player 2';
+        
+        // Initialize and start the game
+        GameController.initializePlayers(player1Name, player2Name);
+        GameController.startGame();
+        
+        // Update the display
+        renderBoard();
+        updateDisplay();
+        
+        // Hide restart button if visible
+        restartButton.style.display = 'none';
+        
+        console.log(`Game started: ${player1Name} (X) vs ${player2Name} (O)`);
+    };
+
+    // Handle restart game button click
+    const handleRestartGame = () => {
+        // Get current player names to preserve them
+        const players = GameController.getPlayers();
+        const player1Name = players.player1?.name || 'Player 1';
+        const player2Name = players.player2?.name || 'Player 2';
+        
+        // Reset and restart
+        GameController.resetGame();
+        GameController.initializePlayers(player1Name, player2Name);
+        GameController.startGame();
+        
+        // Update display
+        renderBoard();
+        updateDisplay();
+        restartButton.style.display = 'none';
+        
+        // Reset status colors
+        gameStatusElement.style.color = '';
+        
+        console.log("Game restarted!");
+    };
+
+    // Initialize event listeners
+    const initializeEventListeners = () => {
+        // Add click handler to the gameboard (using event delegation)
+        gameboardElement.addEventListener('click', handleCellClick);
+        
+        // Add handlers to buttons
+        startButton.addEventListener('click', handleStartGame);
+        restartButton.addEventListener('click', handleRestartGame);
+        
+        console.log("Event listeners initialized");
+    };
+
     // Return public interface
     return {
         renderBoard,
         updateDisplay,
         showGameResult,
-        initializeDisplay
+        initializeDisplay,
+        handleCellClick,
+        handleStartGame,
+        handleRestartGame,
+        initializeEventListeners
     };
 })();
 
+DisplayController.initializeDisplay();
+DisplayController.initializeEventListeners();
 
 // ==========================================
 // COMPREHENSIVE WIN DETECTION TESTING
