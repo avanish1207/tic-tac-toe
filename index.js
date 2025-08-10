@@ -153,3 +153,84 @@ const Gameboard = (() => {
         checkWinner
     };
 })();
+
+// ==========================================
+// COMPREHENSIVE WIN DETECTION TESTING
+// ==========================================
+
+console.log("\n=== WIN DETECTION LOGIC TESTING ===");
+
+// Helper function to test a specific scenario
+const testWinScenario = (description, positions, expectedWinner) => {
+    Gameboard.resetBoard();
+    
+    // Set up the board according to positions array
+    positions.forEach((move, index) => {
+        if (move) Gameboard.setCell(index, move);
+    });
+    
+    const result = Gameboard.checkWinner();
+    const passed = result === expectedWinner;
+    
+    console.log(`${passed ? '✅' : '❌'} ${description}`);
+    console.log(`   Board: [${Gameboard.getBoard().map(cell => cell || '-').join(', ')}]`);
+    console.log(`   Expected: ${expectedWinner}, Got: ${result}\n`);
+    
+    return passed;
+};
+
+// Test all possible winning scenarios
+let passedTests = 0;
+let totalTests = 0;
+
+// HORIZONTAL WINS (Rows)
+totalTests++;
+if (testWinScenario("Row 1 - X wins", ['X','X','X','','','','','',''], 'X')) passedTests++;
+
+totalTests++;
+if (testWinScenario("Row 2 - O wins", ['','','','O','O','O','','',''], 'O')) passedTests++;
+
+totalTests++;
+if (testWinScenario("Row 3 - X wins", ['','','','','','','X','X','X'], 'X')) passedTests++;
+
+// VERTICAL WINS (Columns)
+totalTests++;
+if (testWinScenario("Column 1 - O wins", ['O','','','O','','','O','',''], 'O')) passedTests++;
+
+totalTests++;
+if (testWinScenario("Column 2 - X wins", ['','X','','','X','','','X',''], 'X')) passedTests++;
+
+totalTests++;
+if (testWinScenario("Column 3 - O wins", ['','','O','','','O','','','O'], 'O')) passedTests++;
+
+// DIAGONAL WINS
+totalTests++;
+if (testWinScenario("Diagonal 1 (top-left to bottom-right) - X wins", ['X','','','','X','','','','X'], 'X')) passedTests++;
+
+totalTests++;
+if (testWinScenario("Diagonal 2 (top-right to bottom-left) - O wins", ['','','O','','O','','O','',''], 'O')) passedTests++;
+
+// NO WINNER SCENARIOS
+totalTests++;
+if (testWinScenario("No winner - empty board", ['','','','','','','','',''], null)) passedTests++;
+
+totalTests++;
+if (testWinScenario("No winner - partial game", ['X','O','','','X','','','','O'], null)) passedTests++;
+
+totalTests++;
+if (testWinScenario("No winner - full board tie", ['X','O','X','O','O','X','O','X','O'], null)) passedTests++;
+
+// EDGE CASES
+totalTests++;
+if (testWinScenario("Mixed markers - no winner", ['X','O','X','O','X','O','O','X','O'], null)) passedTests++;
+
+// Final test results
+console.log(`=== WIN DETECTION TEST RESULTS ===`);
+console.log(`Passed: ${passedTests}/${totalTests} tests`);
+console.log(`Success Rate: ${Math.round((passedTests/totalTests) * 100)}%`);
+
+if (passedTests === totalTests) {
+    console.log("🎉 All win detection tests passed! Your logic is working correctly.");
+} else {
+    console.log("❌ Some tests failed. Check your checkWinner() implementation.");
+}
