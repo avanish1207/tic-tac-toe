@@ -154,6 +154,103 @@ const Gameboard = (() => {
     };
 })();
 
+const GameController = (() => {
+    // Private variables - only accessible within this module
+    let player1, player2, currentPlayer;
+    let gameActive = false;
+
+    // Public method: Initialize players with names
+    const initializePlayers = (name1, name2) => {
+        player1 = Player(name1 || "Player 1", "X");
+        player2 = Player(name2 || "Player 2", "O");
+        currentPlayer = player1; // X always starts first
+    };
+
+    // Public method: Get the current active player
+    const getCurrentPlayer = () => currentPlayer;
+
+    // Public method: Switch to the other player
+    const switchPlayer = () => {
+        currentPlayer = currentPlayer === player1 ? player2 : player1;
+    };
+
+    // Public method: Start/restart the game
+    const startGame = () => {
+        gameActive = true;
+        Gameboard.resetBoard();
+        currentPlayer = player1; // Reset to player 1 (X)
+    };
+
+    // Public method: Main game logic - process a player's move
+    const playRound = (cellIndex) => {
+        // Check if game is active
+        if (!gameActive) {
+            return { error: "Game is not active" };
+        }
+        
+        // Try to make the move
+        const moveSuccessful = Gameboard.setCell(cellIndex, currentPlayer.marker);
+        
+        if (!moveSuccessful) {
+            return { error: "Invalid move - cell already occupied" };
+        }
+        
+        // Check for winner after the move
+        const winner = Gameboard.checkWinner();
+        
+        if (winner) {
+            gameActive = false;
+            return { 
+                gameOver: true, 
+                winner: currentPlayer,
+                winType: "win"
+            };
+        }
+        
+        // Check for tie (board full, no winner)
+        if (Gameboard.isFull()) {
+            gameActive = false;
+            return { 
+                gameOver: true, 
+                winner: null,
+                winType: "tie"
+            };
+        }
+        
+        // Game continues - switch players
+        switchPlayer();
+        return { 
+            gameOver: false,
+            currentPlayer: currentPlayer
+        };
+    };
+
+    // Public method: Check if game is currently active
+    const isGameActive = () => gameActive;
+
+    // Public method: Get both players (for display purposes)
+    const getPlayers = () => ({ player1, player2 });
+
+    // Public method: Reset game state
+    const resetGame = () => {
+        gameActive = false;
+        Gameboard.resetBoard();
+        if (player1) currentPlayer = player1; // Reset to player 1 if players exist
+    };
+
+    // Return public interface
+    return {
+        initializePlayers,
+        getCurrentPlayer,
+        switchPlayer,
+        startGame,
+        playRound,
+        isGameActive,
+        getPlayers,
+        resetGame
+    };
+})();
+
 // ==========================================
 // COMPREHENSIVE WIN DETECTION TESTING
 // ==========================================
