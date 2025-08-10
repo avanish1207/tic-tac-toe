@@ -82,6 +82,19 @@ DisplayController Methods:
 - handleRestartGame(): reset and start new game
 */
 
+const Player = (name, marker) => {
+    // Validate inputs
+    const playerName = name && name.trim() ? name.trim() : 'Anonymous';
+    const playerMarker = marker === 'X' || marker === 'O' ? marker : 'X';
+    
+    // Return player object with public properties
+    return { 
+        name: playerName, 
+        marker: playerMarker 
+    };
+};
+
+
 const Gameboard = (() => {
     // Private variable - only accessible within this module
     let board = Array(9).fill('');
