@@ -252,6 +252,81 @@ const GameController = (() => {
 })();
 
 // ==========================================
+// DISPLAY CONTROLLER MODULE - IIFE (Singleton)
+// ==========================================
+
+const DisplayController = (() => {
+    // Cache DOM elements for better performance
+    const gameboardElement = document.getElementById('gameboard');
+    const currentPlayerElement = document.getElementById('current-player');
+    const gameStatusElement = document.getElementById('game-status');
+    const startButton = document.getElementById('start-game');
+    const restartButton = document.getElementById('restart-game');
+    const player1Input = document.getElementById('player1-name');
+    const player2Input = document.getElementById('player2-name');
+
+    // Public method: Render the current board state to DOM
+    const renderBoard = () => {
+        const board = Gameboard.getBoard();
+        const cells = gameboardElement.querySelectorAll('.cell');
+        
+        cells.forEach((cell, index) => {
+            // Update cell content
+            cell.textContent = board[index];
+            
+            // Add visual indicator for occupied cells
+            if (board[index] !== '') {
+                cell.classList.add('taken');
+                cell.style.pointerEvents = 'none'; // Disable clicking
+            } else {
+                cell.classList.remove('taken');
+                cell.style.pointerEvents = 'auto'; // Enable clicking
+            }
+        });
+    };
+
+    // Public method: Update game information display
+    const updateDisplay = () => {
+        if (GameController.isGameActive()) {
+            const currentPlayer = GameController.getCurrentPlayer();
+            currentPlayerElement.textContent = `Current Player: ${currentPlayer.name} (${currentPlayer.marker})`;
+            gameStatusElement.textContent = '';
+        }
+    };
+
+    // Public method: Show game result
+    const showGameResult = (result) => {
+        if (result.winner) {
+            gameStatusElement.textContent = `🎉 ${result.winner.name} wins!`;
+            gameStatusElement.style.color = '#28a745';
+        } else if (result.winType === 'tie') {
+            gameStatusElement.textContent = "🤝 It's a tie!";
+            gameStatusElement.style.color = '#ffc107';
+        }
+        
+        currentPlayerElement.textContent = '';
+        restartButton.style.display = 'block';
+    };
+
+    // Initialize the display
+    const initializeDisplay = () => {
+        renderBoard();
+        currentPlayerElement.textContent = 'Click "Start Game" to begin!';
+        gameStatusElement.textContent = '';
+        restartButton.style.display = 'none';
+    };
+
+    // Return public interface
+    return {
+        renderBoard,
+        updateDisplay,
+        showGameResult,
+        initializeDisplay
+    };
+})();
+
+
+// ==========================================
 // COMPREHENSIVE WIN DETECTION TESTING
 // ==========================================
 
